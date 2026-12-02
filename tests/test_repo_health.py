@@ -43,6 +43,17 @@ def test_ruff_lint_clean():
     assert result.returncode == 0, f"ruff findings:\n{result.stdout}"
 
 
+def test_ty_type_check_clean():
+    """Type gate: the tree must stay clean under ty (config in pyproject.toml)."""
+    pytest.importorskip("ty")
+    result = subprocess.run(
+        [sys.executable, "-m", "ty", "check", "--project", str(REPO_ROOT)],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0, f"ty diagnostics:\n{result.stdout}"
+
+
 def test_wheel_config_ships_all_first_party_code():
     """Regression: the wheel once omitted translate/ and main.py, so the
     installed anki-chinese entry point failed with ImportError (masked

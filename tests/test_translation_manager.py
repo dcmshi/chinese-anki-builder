@@ -457,6 +457,8 @@ class TestConfigWiring:
     def test_config_reaches_default_backends(self):
         """Regression: main.py used to construct the manager without config,
         so documented YAML keys like nllb_model_repo never reached backends."""
+        from translate.hymt_backend import HYMTTranslateBackend
+
         manager = TranslationManager(
             config={
                 "nllb_model_repo": "custom/nllb-repo",
@@ -465,5 +467,7 @@ class TestConfigWiring:
         )
         nllb = next(b for b in manager.backends if "NLLB" in b.get_name())
         hymt = next(b for b in manager.backends if "HY-MT" in b.get_name())
+        assert isinstance(nllb, NLLBTranslateBackend)
+        assert isinstance(hymt, HYMTTranslateBackend)
         assert nllb.model_repo == "custom/nllb-repo"
         assert hymt.model_repo == "custom/hymt-repo"

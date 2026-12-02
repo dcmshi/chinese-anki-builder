@@ -14,7 +14,7 @@ view.
 import html
 import json
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Union
 
 from anki.card_render import PAGE_CSS, resolve_faces
 from process.cedict_loader import DictEntry
@@ -284,7 +284,7 @@ def _render_card(
 
 def export_cards_to_review_ui(
     cards: List[WordCard],
-    path: str,
+    path: Union[str, Path],
     cedict: Optional[Dict[str, DictEntry]] = None,
     deck_name: str = "",
     cloze: bool = False,

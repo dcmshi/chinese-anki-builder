@@ -138,6 +138,7 @@ class HYMTTranslateBackend(TranslationBackend):
 
         if not self.try_initialize():
             raise RuntimeError("HY-MT backend not initialized")
+        assert self.llm is not None  # set by initialize()
 
         prompt = build_prompt(text, source_lang, target_lang)
 

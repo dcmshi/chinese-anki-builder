@@ -36,7 +36,7 @@ def select_top_words(
     word_freq: Counter,
     top_n: int = 150,
     min_freq: int = 2,
-    exclude_words: Set[str] = None,
+    exclude_words: Optional[Set[str]] = None,
 ) -> List[str]:
     """
     Select top N words by frequency.
@@ -194,7 +194,7 @@ def create_word_cards(
     words: List[str],
     sentences: List[str],
     word_freq: Counter,
-    cedict: Dict = None,
+    cedict: Optional[Dict] = None,
     translation_manager: Optional["TranslationManager"] = None,
     chapter: str = "",
     sentence_chapters: Optional[Dict[str, str]] = None,
@@ -294,7 +294,7 @@ def create_wordlist_cards(
     entries: List["WordListEntry"],
     sentences: Optional[List[str]] = None,
     word_freq: Optional[Counter] = None,
-    cedict: Dict = None,
+    cedict: Optional[Dict] = None,
     translation_manager: Optional["TranslationManager"] = None,
     sentence_chapters: Optional[Dict[str, str]] = None,
     min_sentence_length: int = 10,

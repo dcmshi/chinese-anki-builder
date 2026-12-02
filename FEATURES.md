@@ -375,6 +375,7 @@ pytest >= 8.4.2              # Testing
 pytest-cov >= 7.0.0          # Coverage
 black >= 23.0.0              # Formatting
 ruff >= 0.1.0                # Linting
+ty >= 1.0.0                  # Type checking
 playwright >= 1.44.0         # Browser tests for the --review-ui CSV writer
 ```
 

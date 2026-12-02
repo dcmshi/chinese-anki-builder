@@ -56,6 +56,30 @@ target-version = ["py39"]
 line-length = 100
 target-version = "py39"
 
+# Type checking: `uv run ty check`.
+[tool.ty.environment]
+python-version = "3.9"
+
+[tool.ty.analysis]
+# Optional extras (tts, nllb, hymt) that a default `uv sync` doesn't install.
+# Their imports sit inside try/except ImportError, so they're allowed to be
+# missing; installed, ty checks them as usual.
+allowed-unresolved-imports = ["gtts", "transformers", "huggingface_hub", "llama_cpp"]
+
+# Tests pass fakes and mocks and are type-checked for names, imports and call
+# signatures only. They hand duck-typed stubs to functions that expect a
+# TranslationManager, build WordCards from kwargs dicts, and index into values
+# they know are set (Optional returns, genanki's untyped Note.fields) without
+# narrowing first: a None there fails the test anyway.
+[[tool.ty.overrides]]
+include = ["tests/**"]
+
+[tool.ty.overrides.rules]
+invalid-argument-type = "ignore"
+missing-union-attribute = "ignore"
+not-subscriptable = "ignore"
+unsupported-operator = "ignore"
+
 [tool.pytest.ini_options]
 markers = [
     "browser: needs a Playwright browser binary (uv run playwright install chromium)",
@@ -74,4 +98,5 @@ dev = [
     # dependency, never in the wheel. Needs a one-time
     # `uv run playwright install chromium`; the tests skip cleanly without it.
     "playwright>=1.44.0",
+    "ty>=1.0.0",
 ]

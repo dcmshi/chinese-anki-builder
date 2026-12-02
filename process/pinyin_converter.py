@@ -3,7 +3,7 @@
 import re
 
 from pypinyin import pinyin, Style
-from typing import Dict
+from typing import Dict, Optional
 from process.cedict_loader import DictEntry
 
 # Tone-marked vowels indexed by tone number - 1 (tones 1-4).
@@ -72,7 +72,7 @@ def numbered_to_tone_marks(pinyin_str: str) -> str:
     return " ".join(_convert_syllable(tok) for tok in pinyin_str.split())
 
 
-def word_to_pinyin(word: str, cedict: Dict[str, DictEntry] = None) -> str:
+def word_to_pinyin(word: str, cedict: Optional[Dict[str, DictEntry]] = None) -> str:
     """
     Convert a Chinese word to pinyin.
 

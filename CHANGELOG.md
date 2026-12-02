@@ -19,8 +19,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   is empty (the preview matches); `--cloze` drops them, as cloze notes need a
   deletion.
 
+### Fixed
+
+- Python 3.9 (the supported minimum) failed at import: `utils/file_utils.py`
+  used `str | Path` annotations, which 3.9 evaluates and rejects.
+
 ### Changed
 
+- Type checking with ty (`uv run ty check`, dev dependency, configured in
+  `pyproject.toml`); the repo-health suite enforces it alongside ruff.
 - Book reading and translation-system setup in `main.py`, and batch sentence
   translation in `process/word_selector.py`, are factored into shared helpers
   (`read_book`, `init_translation_manager`, `translate_sentences`).

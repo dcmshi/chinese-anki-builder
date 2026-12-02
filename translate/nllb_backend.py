@@ -176,6 +176,7 @@ class NLLBTranslateBackend(TranslationBackend):
 
         if not self.try_initialize():
             raise RuntimeError("NLLB backend not initialized")
+        assert self.tokenizer is not None and self.translator is not None  # set by initialize()
 
         # Unknown codes used to fall back to zh->en, so a typo produced a
         # plausible-looking translation of the wrong pair instead of an error.

@@ -3,7 +3,7 @@
 import genanki
 import html
 import re
-from typing import List, Dict, Optional
+from typing import List, Dict, Optional, Union
 from pathlib import Path
 import hashlib
 from tqdm import tqdm
@@ -123,14 +123,14 @@ def chapter_to_tag(chapter: str) -> str:
     return f"chapter::{sanitized}" if sanitized else ""
 
 
-def resolve_word_pinyin(card: WordCard, cedict: Dict[str, DictEntry]) -> str:
+def resolve_word_pinyin(card: WordCard, cedict: Optional[Dict[str, DictEntry]]) -> str:
     """Reviewer override wins, otherwise CEDICT/pypinyin tone-mark pinyin."""
     return card.word_pinyin or word_to_pinyin(card.word, cedict)
 
 
 def resolve_definition(
     card: WordCard,
-    cedict: Dict[str, DictEntry],
+    cedict: Optional[Dict[str, DictEntry]],
     missing_out: Optional[List[str]] = None,
 ) -> str:
     """
@@ -273,7 +273,7 @@ def build_deck(
     deck_name: str,
     cards: List[WordCard],
     cedict: Dict[str, DictEntry],
-    output_path: str,
+    output_path: Union[str, Path],
     cloze: bool = False,
     media_files: Optional[List[str]] = None,
 ) -> Path:
@@ -308,6 +308,7 @@ def build_deck(
     for card in tqdm(cards, desc="Building deck", unit="card"):
         if cloze:
             note = create_cloze_note(card, cedict, model, missing_out=missing_definitions)
+            assert note.fields is not None  # create_cloze_note always sets fields
             if "{{c1::" not in note.fields[0]:
                 invalid_cloze.append(card.word)
                 continue

@@ -17,8 +17,11 @@ from tqdm import tqdm
 # pytest's capture (the wrapper closed pytest's temp stream when GC'd).
 if sys.platform == "win32":
     for _stream in (sys.stdout, sys.stderr):
-        if hasattr(_stream, "reconfigure"):
-            _stream.reconfigure(encoding="utf-8", errors="replace")
+        # Fetched via getattr: TextIO doesn't declare reconfigure (only
+        # TextIOWrapper does), and a replaced stream may lack it.
+        _reconfigure = getattr(_stream, "reconfigure", None)
+        if _reconfigure is not None:
+            _reconfigure(encoding="utf-8", errors="replace")
 
 # Import modules
 from extract.epub_extractor import extract_text_from_epub
@@ -38,7 +41,7 @@ from translate.manager import TranslationManager
 from utils.file_utils import get_cache_dir, sanitize_filename, write_stats_json
 
 
-def load_config(config_path: str = None) -> dict:
+def load_config(config_path: Optional[str] = None) -> dict:
     """
     Load configuration from YAML file.
 
@@ -225,7 +228,7 @@ def read_book(input_path: str):
     return chapters, sentences, sentence_chapters, cleaned_text
 
 
-def init_translation_manager(translation_config: dict, cedict) -> TranslationManager:
+def init_translation_manager(translation_config: Optional[dict], cedict) -> TranslationManager:
     """Create and initialize the translation system from the raw config."""
     print("\nInitializing translation system...")
     translation_config = translation_config or {}
@@ -246,21 +249,21 @@ def init_translation_manager(translation_config: dict, cedict) -> TranslationMan
 
 def process_pipeline(
     input_path: str,
-    deck_name: str = None,
+    deck_name: Optional[str] = None,
     top_words: int = 150,
     min_freq: int = 2,
     output_dir: str = "output",
     min_sentence_length: int = 10,
     max_sentence_length: int = 100,
-    stats_file: str = None,
+    stats_file: Optional[str] = None,
     cloze: bool = False,
     enable_tts: bool = False,
-    hsk_levels: List[int] = None,
-    translation_config: dict = None,
-    review_file: str = None,
-    preview_file: str = None,
-    review_ui_file: str = None,
-    known_words_file: str = None,
+    hsk_levels: Optional[List[int]] = None,
+    translation_config: Optional[dict] = None,
+    review_file: Optional[str] = None,
+    preview_file: Optional[str] = None,
+    review_ui_file: Optional[str] = None,
+    known_words_file: Optional[str] = None,
     enable_sentence_tts: bool = False,
     **kwargs,
 ):
@@ -380,7 +383,9 @@ def process_pipeline(
         print("ERROR: No cards created. No suitable sentences found.")
         sys.exit(1)
 
-    def export_stats(output: Optional[Path] = None, review_path: Optional[Path] = None):
+    def export_stats(
+        stats_path: str, output: Optional[Path] = None, review_path: Optional[Path] = None
+    ):
         """Write the stats JSON for this run (also called in --review mode)."""
         covered_tokens = sum(card.frequency for card in cards)
         export = {
@@ -410,8 +415,8 @@ def process_pipeline(
         }
         if review_path is not None:
             export["review_file"] = str(review_path)
-        write_stats_json(stats_file, export)
-        print(f"Stats exported to {stats_file}")
+        write_stats_json(stats_path, export)
+        print(f"Stats exported to {stats_path}")
 
     # Step 8.3: Static HTML preview (optional) — written whether or not the
     # run continues, so it can accompany the CSV review or a normal build.
@@ -443,7 +448,7 @@ def process_pipeline(
         # Stats describe selection/translation, all of which has happened by
         # now, so a review run still honours --stats.
         if stats_file:
-            export_stats(review_path=review_path)
+            export_stats(stats_file, review_path=review_path)
         if review_file:
             print("Edit or delete rows (blank word/sentence = drop), then build with:")
             print(f'  uv run python main.py --from-review "{review_path}" --deck "{deck_name}"')
@@ -468,7 +473,7 @@ def process_pipeline(
 
     # Step 10: Export stats if requested
     if stats_file:
-        export_stats(output=output_path)
+        export_stats(stats_file, output=output_path)
 
     print("\n" + "=" * 60)
     print("✓ Deck generation complete!")
@@ -479,12 +484,12 @@ def process_pipeline(
 
 def build_from_review(
     review_file: str,
-    deck_name: str = None,
+    deck_name: Optional[str] = None,
     output_dir: str = "output",
     cloze: bool = False,
     enable_tts: bool = False,
     enable_sentence_tts: bool = False,
-    preview_file: str = None,
+    preview_file: Optional[str] = None,
 ):
     """
     Build a deck straight from a reviewed CSV — no extraction, selection,
@@ -539,17 +544,17 @@ def build_from_review(
 
 def build_from_wordlist(
     wordlist_file: str,
-    input_path: str = None,
-    deck_name: str = None,
+    input_path: Optional[str] = None,
+    deck_name: Optional[str] = None,
     output_dir: str = "output",
     min_sentence_length: int = 10,
     max_sentence_length: int = 100,
     cloze: bool = False,
     enable_tts: bool = False,
     enable_sentence_tts: bool = False,
-    translation_config: dict = None,
-    preview_file: str = None,
-    known_words_file: str = None,
+    translation_config: Optional[dict] = None,
+    preview_file: Optional[str] = None,
+    known_words_file: Optional[str] = None,
 ):
     """
     Build a deck with one card per word in a word list (e.g. an HSK level),
