@@ -11,7 +11,7 @@ Files are UTF-8 with BOM so Excel on Windows opens the Chinese correctly.
 
 import csv
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Union
 
 from process.cedict_loader import DictEntry
 from process.pinyin_converter import word_to_pinyin
@@ -31,7 +31,7 @@ REVIEW_COLUMNS = [
 
 def export_cards_to_csv(
     cards: List[WordCard],
-    path: str,
+    path: Union[str, Path],
     cedict: Optional[Dict[str, DictEntry]] = None,
 ) -> Path:
     """
@@ -73,7 +73,7 @@ def export_cards_to_csv(
     return path
 
 
-def load_cards_from_csv(path: str) -> List[WordCard]:
+def load_cards_from_csv(path: Union[str, Path]) -> List[WordCard]:
     """
     Load reviewed cards back from a CSV written by export_cards_to_csv.
 

@@ -133,7 +133,7 @@ tests/
 ├── test_main.py                  # Config loading, settings precedence, stats export
 ├── test_chinese_utils.py         # Character detection and whitespace helpers
 ├── test_integration.py           # End-to-end: EPUB -> .apkg (network stubbed)
-└── test_repo_health.py           # Every file compiles; wheel ships all packages; ruff clean
+└── test_repo_health.py           # Every file compiles; wheel ships all packages; ruff and ty clean
 ```
 
 ### Test Organization

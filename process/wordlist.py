@@ -18,7 +18,7 @@ their first occurrence.
 import csv
 from dataclasses import dataclass
 from pathlib import Path
-from typing import List, Optional
+from typing import List, Optional, Union
 
 # Header names recognized for each column (compared lower-cased)
 _WORD_COLUMNS = {"word", "simplified", "hanzi", "chinese", "汉字", "词语", "词汇"}
@@ -50,7 +50,7 @@ def _cell(row: List[str], index: Optional[int]) -> str:
     return row[index].strip()
 
 
-def load_wordlist(path: str) -> List[WordListEntry]:
+def load_wordlist(path: Union[str, Path]) -> List[WordListEntry]:
     """
     Load a word list file.
 

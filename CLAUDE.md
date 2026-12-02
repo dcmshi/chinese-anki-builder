@@ -27,7 +27,7 @@ Keep these authoritative and don't restate them here:
 chinese-anki-builder/
 ├── main.py                      # CLI entry point (also the `anki-chinese` script)
 ├── analyze_coverage.py          # One-off Zipf coverage estimate (hardcoded 三体 stats)
-├── pyproject.toml               # uv deps, ruff/black config, wheel contents
+├── pyproject.toml               # uv deps, ruff/ty/black config, wheel contents
 ├── config.yaml
 ├── data/                        # Cached dictionaries, HSK lists, models, TTS audio
 ├── output/                      # Generated .apkg files
@@ -94,6 +94,7 @@ uv run pytest tests/ -v
 uv run pytest tests/ --cov=. --cov-report=term-missing
 uv run playwright install chromium   # one-time, enables the `browser` tests
 uv run ruff check .                       # tests/test_repo_health.py enforces this
+uv run ty check                           # type check; test_repo_health.py enforces this too
 uv run black .                            # line-length 100, target py39
 ```
 

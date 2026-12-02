@@ -8,12 +8,12 @@ directly. Blank lines and `#` comments are ignored.
 
 import re
 from pathlib import Path
-from typing import Set
+from typing import Set, Union
 
 _SEPARATORS = re.compile(r"[,\s、，]+")  # commas (ASCII + Chinese), 、, whitespace
 
 
-def load_known_words(path: str) -> Set[str]:
+def load_known_words(path: Union[str, Path]) -> Set[str]:
     """
     Load the set of known words from a text file.
 

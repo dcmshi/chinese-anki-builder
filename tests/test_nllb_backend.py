@@ -187,14 +187,14 @@ class TestCorruptedModelRecovery:
             target.mkdir(parents=True, exist_ok=True)
             (target / "model.bin").write_bytes(b"complete model")
 
-        import sys
-        import types
+        class FakeHub:
+            snapshot_download = staticmethod(fake_snapshot_download)
 
-        hub = types.ModuleType("huggingface_hub")
-        hub.snapshot_download = fake_snapshot_download
+        import sys
+
         monkeypatch.setitem(sys.modules, "ctranslate2", FakeCT2)
         monkeypatch.setitem(sys.modules, "transformers", FakeTransformers)
-        monkeypatch.setitem(sys.modules, "huggingface_hub", hub)
+        monkeypatch.setitem(sys.modules, "huggingface_hub", FakeHub)
         return state
 
     def test_unloadable_cached_model_is_replaced(self, monkeypatch, tmp_path):

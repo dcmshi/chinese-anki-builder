@@ -4,7 +4,9 @@ import sys
 
 # Fix Windows console encoding for Chinese characters (same guard as main.py)
 if sys.platform == "win32":
-    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    _reconfigure = getattr(sys.stdout, "reconfigure", None)  # not declared on TextIO
+    if _reconfigure is not None:
+        _reconfigure(encoding="utf-8", errors="replace")
 
 # Stats from our runs:
 total_tokens = 457776

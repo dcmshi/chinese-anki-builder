@@ -119,6 +119,7 @@ class ArgosTranslateBackend(TranslationBackend):
         """
         if not self.try_initialize():
             raise RuntimeError("Argos Translate not initialized")
+        assert self.installed_languages is not None  # set by initialize()
 
         # Get translation language objects
         from_lang = next(
