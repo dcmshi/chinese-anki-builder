@@ -6,6 +6,7 @@ import os
 import re
 import tempfile
 from pathlib import Path
+from typing import Union
 
 # Characters Windows forbids in filenames (plus control chars); also unsafe
 # as literal path segments elsewhere ("/" nests directories).
@@ -46,7 +47,7 @@ def sanitize_filename(name: str, fallback: str = "deck") -> str:
     return sanitized or fallback
 
 
-def ensure_dir(directory: str | Path) -> Path:
+def ensure_dir(directory: Union[str, Path]) -> Path:
     """Create directory if it doesn't exist."""
     path = Path(directory)
     path.mkdir(parents=True, exist_ok=True)
@@ -98,7 +99,7 @@ def get_cache_dir() -> Path:
 
 
 @contextlib.contextmanager
-def atomic_output_path(path: str | Path):
+def atomic_output_path(path: Union[str, Path]):
     """
     Yield a temporary path to write to, then move it into place atomically.
 
@@ -130,19 +131,19 @@ def atomic_output_path(path: str | Path):
         raise
 
 
-def atomic_write_bytes(path: str | Path, data: bytes) -> Path:
+def atomic_write_bytes(path: Union[str, Path], data: bytes) -> Path:
     """Write bytes to path atomically (see atomic_output_path)."""
     with atomic_output_path(path) as tmp:
         tmp.write_bytes(data)
     return Path(path)
 
 
-def atomic_write_text(path: str | Path, text: str, encoding: str = "utf-8") -> Path:
+def atomic_write_text(path: Union[str, Path], text: str, encoding: str = "utf-8") -> Path:
     """Write text to path atomically (see atomic_output_path)."""
     return atomic_write_bytes(path, text.encode(encoding))
 
 
-def write_stats_json(path: str | Path, stats: dict) -> Path:
+def write_stats_json(path: Union[str, Path], stats: dict) -> Path:
     """
     Write pipeline stats to a JSON file (UTF-8, human-readable).
 
